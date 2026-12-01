@@ -13,11 +13,16 @@ KIT="$(cd "$(dirname "$0")/.." && pwd)"
 GIT_SHA="$(git rev-parse --short HEAD)"
 OUT="$KIT/dist/${PREFIX}.tar.gz"
 
+# shellcheck source=../tvr.pin
+. "$KIT/tvr.pin"
+[ -n "${TVR_SHA256:-}" ] || { echo "release.sh: tvr.pin is missing TVR_SHA256; pin the tiny-video-renderer release first"; exit 1; }
+
 git diff --quiet || { echo "release.sh: uncommitted changes; commit first"; exit 1; }
 git diff --cached --quiet || { echo "release.sh: staged changes; commit first"; exit 1; }
-for f in vw.ts layout-check.js LICENSE; do
+for f in vw.ts layout-check.js LICENSE .fetched; do
 	[ -f "$KIT/render/$f" ] || { echo "release.sh: render/$f missing; run scripts/fetch-tvr.sh first"; exit 1; }
 done
+[ "$(cat "$KIT/render/.fetched")" = "$TVR_SHA256" ] || { echo "release.sh: render/ was fetched from a different pin than tvr.pin; re-run scripts/fetch-tvr.sh"; exit 1; }
 
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
@@ -25,6 +30,7 @@ ROOT="$STAGE/$PREFIX"
 mkdir -p "$ROOT/render"
 git archive --format=tar HEAD | tar -x -C "$ROOT"
 cp "$KIT/render/vw.ts" "$KIT/render/layout-check.js" "$KIT/render/LICENSE" "$ROOT/render/"
+printf '%s\n' "$TVR_SHA256" >"$ROOT/render/.fetched"
 
 mkdir -p "$KIT/dist"
 tar -czf "$OUT" -C "$STAGE" "$PREFIX"
