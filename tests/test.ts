@@ -1,4 +1,5 @@
-// node tests/test.ts   (the render tests skip themselves when Chrome or ffmpeg is missing)
+// node tests/test.ts   (run scripts/fetch-tvr.sh first: render/ is fetched from the tvr.pin pin, not vendored.
+// The render tests skip themselves when Chrome or ffmpeg is missing)
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";

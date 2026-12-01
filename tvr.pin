@@ -1,0 +1,5 @@
+# tiny-video-renderer source pin — the only place the renderer version is recorded.
+# scripts/fetch-tvr.sh downloads TVR_URL, verifies TVR_SHA256, and extracts it into render/.
+# The release bundle embeds the result; consumers of the bundle never fetch this themselves.
+TVR_URL="https://github.com/Prithpal-Sooriya/tiny-video-renderer/archive/refs/tags/v0.3.0.tar.gz"
+TVR_SHA256=""

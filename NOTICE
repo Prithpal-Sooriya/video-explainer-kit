@@ -6,11 +6,13 @@ This project is licensed under the MIT License (see LICENSE).
 It builds on the following MIT-licensed works:
 
 - Videowright by Scott Cosman (https://github.com/scosman/videowright):
-  render/vw.ts is derived from videowright 0.1.1 (with the layout-check
-  additions described in its header), and the example project layout follows
-  its project conventions.
-- tiny-video-renderer by the same author: the CDP-screenshot-to-ffmpeg
-  pipeline that Videowright itself builds on.
+  the example project layout follows its project conventions.
+- tiny-video-renderer by the same author (MIT,
+  https://github.com/Prithpal-Sooriya/tiny-video-renderer): the vw.ts renderer and
+  layout-check.js. They are not vendored in this repository — scripts/fetch-tvr.sh pulls
+  the release pinned in tvr.pin at build time, and the published bundle carries the result
+  in render/ together with its LICENSE. tiny-video-renderer is itself derived from
+  Videowright 0.1.1 (the CDP-screenshot-to-ffmpeg pipeline).
 
 Command-line behaviour of some utilities (gap/padding/colour naming) follows
 Tailwind CSS's 4px scale conventions; no Tailwind code is included.
@@ -19,6 +21,11 @@ The narration stack used at runtime (installed by setup.sh into a local venv,
 not distributed with this kit):
 - Kokoro-82M TTS and its misaki phonemizer
 - OpenAI Whisper (openai-whisper) for transcript verification
+
+The fonts/ directory ships two unbranded webfonts for consumer themes, under the
+SIL Open Font License 1.1 (license text next to each font):
+- Inter (variable, latin) by Rasmus Andersson (https://rsms.me/inter)
+- JetBrains Mono (latin) by JetBrains (https://www.jetbrains.com/lp/mono)
 
 The bundled themes/motion-engineering theme is the "Motion Engineering" style
 originally published as part of Videowright's example set, with its embedded

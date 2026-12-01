@@ -1,0 +1,43 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22.18.0"
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.12"
+      - name: Fetch pinned tiny-video-renderer
+        run: scripts/fetch-tvr.sh
+      - name: Branding guard
+        run: scripts/branding-guard.sh
+      - name: Tests
+        run: |
+          python3 -m unittest discover -s tests -p 'test_*.py' -v
+          node tests/test.ts
+          node bin/explainer render example/example.timeline.ts --dry-run
+          node bin/explainer render example/example.timeline.ts --check
+          node bin/explainer tokens build --theme motion-engineering --check
+      - name: Build bundle
+        run: scripts/release.sh "${GITHUB_REF_NAME#v}"
+      - name: Attach bundle to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA256="$(cut -d' ' -f1 dist/*.sha256)"
+          gh release create "$GITHUB_REF_NAME" dist/video-explainer-kit-*.tar.gz dist/video-explainer-kit-*.tar.gz.sha256 \
+            --title "video-explainer-kit ${GITHUB_REF_NAME}" \
+            --notes "Self-contained bundle: the kit, the tiny-video-renderer pinned in tvr.pin, and the fonts. Consumers download only this asset.
+
+          sha256: \`${SHA256}\`"
