@@ -15,9 +15,9 @@ elif [[ "$(uname -s)" == "Linux" ]]; then
   command -v google-chrome >/dev/null 2>&1 || command -v chromium >/dev/null 2>&1 || echo "setup.sh: Chrome/Chromium not found (needed to render)"
 fi
 
-command -v uv >/dev/null 2>&1 || { echo "setup.sh: install uv first: https://docs.astral.sh/uv/"; exit 1; }
-
 "$(cd "$(dirname "$0")" && pwd)/scripts/fetch-tvr.sh"
+
+command -v uv >/dev/null 2>&1 || { echo "setup.sh: install uv first: https://docs.astral.sh/uv/"; exit 1; }
 
 [ -x "$VENV/bin/python" ] || uv venv --python 3.12 "$VENV"
 
