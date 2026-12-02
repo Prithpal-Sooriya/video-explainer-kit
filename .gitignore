@@ -1,4 +1,5 @@
 # rendered output and per-machine pipeline state
+render/
 example/out/
 example/cache/
 example/audio/tracks/v1/track.wav

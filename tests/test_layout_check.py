@@ -99,12 +99,12 @@ class LayoutCheck(unittest.TestCase):
         out = r.stdout + r.stderr
         self.assertEqual(r.returncode, 1, out)
         expected = [
-            r"unknown-class: text-4xl -> use text-heading-lg",
-            r"unknown-class: text-gray-500 -> the theme's tailwind\.css does not define palette colours; add them to its tokens\.json or use text-alternative",
-            r"unknown-class: text-\[13px\] -> use a type role: text-body-md, text-heading-sm, text-display-md…",
-            r"unknown-class: bg-\[#111\] -> use a colour class from the theme's tailwind\.css \(e\.g\. bg-section\)",
-            r"unknown-class: text-white -> use text-default",
-            r"unknown-class: text-error-muted -> error-muted is a fill, not readable as text; use bg-error-muted with text-default on it",
+            r"unknown-class: text-4xl -> use a type class the stylesheets define",
+            r"unknown-class: text-gray-500 -> use a colour class the stylesheets define",
+            r"unknown-class: text-\[13px\] -> use a type class the stylesheets define",
+            r"unknown-class: bg-\[#111\] -> use a colour class the stylesheets define",
+            r"unknown-class: text-white -> plain white text often fails contrast; use the stylesheet's text classes",
+            r"unknown-class: text-error-muted -> error-muted is a fill, not readable as text; use bg-error-muted with the default text colour on it",
             r"unknown-class: gap-13 -> not on the scale; use gap-12",
             r"unknown-class: hover:bg-section -> use bg-section \(no variants: one static frame, dark only\)",
         ]

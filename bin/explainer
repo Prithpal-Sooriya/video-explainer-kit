@@ -21,7 +21,7 @@ commands:
   facts <scenes.json> --facts <f>   check every on-screen number against the facts ledger
   tokens build [--theme T] [--out F] [--check]    generate tailwind.css from a theme's tokens.json
   tokens import --from <css|dir|tgz> [--name N] [--version V] [--scale S] [--out tokens.json]
-  render <timeline.ts> [args]       pass-through to render/vw.ts (try: render --help)
+  render <timeline.ts> [args]       pass-through to the fetched render/vw.ts (try: render --help)
   theme init <name> <dir>           scaffold a new theme (style.css, tokens.json, tailwind.css)
   help                              this message
 
@@ -208,7 +208,9 @@ switch (cmd) {
   case "render": {
     const target = rest.find((a) => !a.startsWith("-"));
     if (!target && !rest.includes("--help") && !rest.includes("-h")) die("usage: explainer render <timeline.ts> [args]");
-    run(process.execPath, [join(KIT, "render", "vw.ts"), ...(rest.length ? ["render", ...rest] : ["--help"])]);
+    const vw = join(KIT, "render", "vw.ts");
+    existsSync(vw) || die(`explainer: render/vw.ts missing; run scripts/fetch-tvr.sh (or explainer setup) first`);
+    run(process.execPath, [vw, ...(rest.length ? ["render", ...rest] : ["--help"])]);
     break;
   }
   case "theme": {
