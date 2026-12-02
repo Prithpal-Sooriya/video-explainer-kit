@@ -39,7 +39,7 @@ ACTUAL="$(sha256 "$VERIFY/tvr.tar.gz")"
 tar --strip-components=1 -xzf "$VERIFY/tvr.tar.gz" -C "$VERIFY"
 for f in vw.ts layout-check.js LICENSE; do
 	[ -f "$VERIFY/$f" ] || { echo "release.sh: $TVR_URL does not contain $f"; exit 1; }
-	cmp -s "$VERIFY/$f" "$KIT/render/$f" || { echo "release.sh: render/$f differs from the pin in tvr.pin; re-run scripts/fetch-tvr.sh"; exit 1; }
+	cmp -s "$VERIFY/$f" "$KIT/render/$f" || { echo "release.sh: render/$f differs from the pin in tvr.pin; restore it: rm -f render/.fetched && scripts/fetch-tvr.sh"; exit 1; }
 done
 
 ROOT="$STAGE/$PREFIX"
