@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, relative, sep } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { buildFfmpegArgs, buildFrameSchedule, findChrome, findFfmpeg, loadModule, resolveTiming, startServer, validateSegmentAdvances } from "../render/vw.ts";
+import { buildFfmpegArgs, buildFrameSchedule, findChrome, findFfmpeg, loadModule, resolveTiming, startServer, validateSegmentAdvances, extraServeRoots } from "../render/vw.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const KIT = dirname(HERE);
@@ -58,7 +58,8 @@ test("loader: the example timeline loads in Node with its CSS no-op'd", async ()
 // ---- server ----
 
 test("server: serves the project, the kit at the site root, wraps CSS, guards paths", { skip: !canRender && !existsSync(VW) }, async () => {
-	const server = await startServer(FIXTURE, join(FIXTURE, "fixture.timeline.ts"), 30);
+	const { roots } = extraServeRoots(FIXTURE);
+	const server = await startServer(FIXTURE, join(FIXTURE, "fixture.timeline.ts"), 30, roots);
 	const get = (p: string) => fetch(server.url + p);
 	try {
 		assert.match(await (await get("/render.html")).text(), /"videowright":"\/__vw\/vw\.ts"/);
@@ -66,6 +67,8 @@ test("server: serves the project, the kit at the site root, wraps CSS, guards pa
 		assert.match(browser, /export function defineSegment/);
 		assert.ok(!browser.includes("node:child_process") && !browser.includes("startServer"), "Chrome must not receive the Node half");
 		assert.match(await (await get("/c/segments/lockup")).text(), /export const lockup/);
+		const mirror = "/" + relative(KIT, FIXTURE).split(sep).join("/");
+		assert.match(await (await get(`${mirror}/segments/lockup`)).text(), /export const lockup/, "the kit checkout mirrors the filesystem under the auto serve root");
 		assert.match(await (await get("/c/kit/tailwind.css")).text(), /document\.head\.appendChild/);
 		assert.match(await (await get("/kit/kit")).text(), /export function stage/, "kit files resolve from outside the project root");
 		assert.match(await (await get("/themes/motion-engineering/tokens.css")).text(), /document\.head\.appendChild/);
